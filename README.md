@@ -27,7 +27,7 @@ POST /holders/{id}/revoke                                        -> 204
 - the same race at the store level, repeated **200 rounds** → one winner every round
 - tampered payload, wrong key, malformed tokens, expired, not-yet-valid, revoked, rate limit, input limits
 
-Load test (`bench/load.py`) against a real uvicorn server: 2,000 passes → 2,700 scans (2,000 first scans, 500 replays, 200 forgeries), single worker, client and server sharing a 2-core machine:
+Load test (`bench/load.py`) against a real uvicorn server, single worker, client and server sharing a 2-core machine. Each run mixes first scans, replays (25% of passes) and forgeries (10%): 1,000 passes → 1,350 scans at 1 and 10 scanners; 2,000 passes → 2,700 scans at 50.
 
 | Concurrent scanners | p50 | p99 | Throughput | Wrong decisions |
 |---|---|---|---|---|
