@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Load test (smoke)
+        run: |
+          PASS_SIGNING_KEY=ci-key-ci-key-ci-key-ci-key-1234 python -m uvicorn entrypass.app:app --port 8000 --log-level warning --no-access-log &
+          sleep 3
+          python bench/load.py -n 300 -c 10 | tee out.txt
+          grep -q "wrong_decisions=0" out.txt
